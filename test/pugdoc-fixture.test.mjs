@@ -11,6 +11,7 @@ import {
   parsePugDocComment
 } from "../packages/pug-doc-extractor/src/index.mjs";
 import { pugDocToHiaDocument } from "../packages/pug-doc-adapter/src/index.mjs";
+import { pugDocToHtmlExtraction } from "../packages/pug-htmdoc-bridge/src/index.mjs";
 import { runPugDoc } from "../packages/pugdoc-runner/src/index.mjs";
 import { pugdocProducer } from "../packages/pugdoc-producer/src/index.mjs";
 
@@ -40,7 +41,10 @@ article.card(data-component="ProductCard")
     assert.equal(artifact.sources[0].sourcesContentPolicy, "none");
   });
 
-  it("maps @lang and inline <lang> to HIA i18n fields", () => {
+  /** @lang zh-CN 同一 Pug 注释的两种语言应到达直接文档和历史 HTML 工件。
+   * @lang en Both locales of the same Pug annotation must reach the direct document and historical HTML artifact.
+   */
+  it("retains @lang and inline <lang> in the HIA and HTML projections", () => {
     const artifact = extractPugDoc(`//-
   @component ProductCard Product card for <lang><zh-CN>商品</zh-CN><en>products</en></lang>.
   @lang zh-CN 商品卡片。
@@ -56,6 +60,23 @@ article.card(data-component="ProductCard")
     assert.equal(component.i18n.fields.description.localizedText.en, "Product card for products.");
     assert.equal(slot.i18n.fields.description.localizedText["zh-CN"], "操作区域");
     assert.equal(slot.i18n.fields.description.localizedText.en, "action area");
+
+    // <lang><zh-CN>HTML 桥接复用已解析字段，也保留无精确生成范围的既有语义。</zh-CN><en>The HTML bridge reuses resolved fields and retains the existing absence of an exact generated range.</en></lang>
+    const html = pugDocToHtmlExtraction(artifact);
+    assert.equal(html.contractVersion, "0.1.0-draft");
+    assert.equal(html.defaultLocale, artifact.defaultLocale);
+    assert.deepEqual(html.locales, artifact.locales);
+    assert.deepEqual(html.symbols.map((symbol) => symbol.i18n), [component.i18n, slot.i18n]);
+    assert.equal(html.symbols[0].source.range, null);
+    assert.equal(Object.hasOwn(html.symbols[0], "parentId"), false);
+    assert.equal(html.symbols[1].parentId, component.id);
+
+    // <lang><zh-CN>无语言元数据的旧输入仍可投影，桥接器不会替它生成译文。</zh-CN><en>Older inputs without locale metadata still project without invented translations.</en></lang>
+    const historical = { ...artifact, defaultLocale: undefined, locales: undefined,
+      symbols: artifact.symbols.map(({ i18n, ...symbol }) => symbol) };
+    const historicalHtml = pugDocToHtmlExtraction(historical);
+    assert.equal(Object.hasOwn(historicalHtml, "locales"), false);
+    assert.ok(historicalHtml.symbols.every((symbol) => !Object.hasOwn(symbol, "i18n")));
   });
 
   it("runs the standalone runner and producer adapter from the same request", async () => {
@@ -91,6 +112,12 @@ article.card(data-component="ProductCard")
       const mapArtifact = result.artifacts.find((artifact) => artifact.kind === "doc-source-map");
       const map = await readJson(path.join(outputDirectory, "card.docmap.json"));
       const document = await readJson(path.join(outputDirectory, "card.hia.json"));
+      const htmlExtraction = await readJson(path.join(outputDirectory, "card.htmdoc.json"));
+      // <lang><zh-CN>运行器保存默认语言；无译文的历史组件保持无 i18n 字段。</zh-CN><en>The runner saves the default locale and leaves i18n absent for the untranslated historical component.</en></lang>
+      assert.equal(htmlExtraction.defaultLocale, document.defaultLocale);
+      const component = htmlExtraction.symbols.find((symbol) => symbol.id === "component:ProductCard");
+      assert.ok(component);
+      assert.equal(Object.hasOwn(component, "i18n"), false);
       assert.equal(mapArtifact.contractVersion, map.contractVersion);
       assert.equal(document.metadata.docSourceMaps[0].contractVersion, map.contractVersion);
 
