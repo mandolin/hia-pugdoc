@@ -21,6 +21,7 @@ This workspace now includes the first Pug -> HTML generated-source fixture. The 
 - Pug source files are compiled to generated HTML.
 - PugDoc annotations are extracted from Pug comments.
 - PugDoc artifacts are bridged to HTMDoc extraction artifacts.
+  Localized inline spans carry their original text and translations. Their optional key and path are emitted only when supplied with a value.
 - `doc-source-map@1.1.0` records Pug source ranges, their per-reference end and column conventions, generated HTML artifact references and linkage confidence. Unproven ranges explicitly use `unknown` conventions.
 - A HIA core document fixture is generated for integration validation.
 - `@hia-doc/pugdoc-runner` can run the same pipeline from JSON config or CLI inputs and emit a `documentation-producer-result`.

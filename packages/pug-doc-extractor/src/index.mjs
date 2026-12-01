@@ -463,6 +463,13 @@ function createTextField(options) {
   };
 }
 
+/**
+ * @lang zh-CN 读取实际包含译文的行内片段，保留作者给出的标识及原字段内位置。缺省标识不写入产物。
+ * @lang en Reads inline segments with translations, preserving author-supplied identifiers and source-field positions. Absent identifiers are omitted.
+ * @param {string} text <lang><zh-CN>尚未解析的字段正文。</zh-CN><en>Original field text before parsing.</en></lang>
+ * @param {string} fieldPath <lang><zh-CN>片段的父字段路径。</zh-CN><en>Path of the containing field.</en></lang>
+ * @returns {Array<object>} <lang><zh-CN>按输入顺序排列的核心行内片段。</zh-CN><en>Core inline segments in their input order.</en></lang>
+ */
 function parseInlineSegments(text, fieldPath) {
   const sourceText = String(text ?? "");
   const segments = [];
@@ -473,12 +480,13 @@ function parseInlineSegments(text, fieldPath) {
     if (Object.keys(localized).length === 0) {
       continue;
     }
+    // <lang><zh-CN>key 和 path 是作者提供的可选片段定位信息；空值不形成标识。</zh-CN><en>Key and path are optional author-supplied locators; empty values provide no identity.</en></lang>
     const attributes = parseAttributes(match[2]);
     segments.push({
       kind: "lang-inline",
       id: `${fieldPath}.${segments.length}`,
-      key: attributes.key ?? "",
-      path: attributes.path ?? "",
+      ...(attributes.key ? { key: attributes.key } : {}),
+      ...(attributes.path ? { path: attributes.path } : {}),
       fieldPath,
       raw: match[0],
       localized,

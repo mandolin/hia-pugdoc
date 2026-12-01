@@ -46,7 +46,7 @@ article.card(data-component="ProductCard")
    */
   it("retains @lang and inline <lang> in the HIA and HTML projections", () => {
     const artifact = extractPugDoc(`//-
-  @component ProductCard Product card for <lang><zh-CN>商品</zh-CN><en>products</en></lang>.
+  @component ProductCard Product card for <lang key="audience" path="description.audience"><zh-CN>商品</zh-CN><en>products</en></lang>.
   @lang zh-CN 商品卡片。
   @slot actions <l><zh-CN>操作区域</zh-CN><en>action area</en></l>
 article.card(data-component="ProductCard")
@@ -60,6 +60,13 @@ article.card(data-component="ProductCard")
     assert.equal(component.i18n.fields.description.localizedText.en, "Product card for products.");
     assert.equal(slot.i18n.fields.description.localizedText["zh-CN"], "操作区域");
     assert.equal(slot.i18n.fields.description.localizedText.en, "action area");
+    // <lang><zh-CN>可选标识确实缺省时须省略，已有标识按作者输入传递。</zh-CN><en>Omit absent segment identifiers and retain author-supplied identifiers.</en></lang>
+    const componentSegment = component.i18n.fields.description.segments[0];
+    assert.equal(componentSegment.key, "audience");
+    assert.equal(componentSegment.path, "description.audience");
+    const slotSegment = slot.i18n.fields.description.segments[0];
+    assert.equal(Object.hasOwn(slotSegment, "key"), false);
+    assert.equal(Object.hasOwn(slotSegment, "path"), false);
 
     // <lang><zh-CN>HTML 桥接复用已解析字段，也保留无精确生成范围的既有语义。</zh-CN><en>The HTML bridge reuses resolved fields and retains the existing absence of an exact generated range.</en></lang>
     const html = pugDocToHtmlExtraction(artifact);
