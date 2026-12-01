@@ -23,8 +23,20 @@ export {
 } from "./schema.mjs";
 import { PUGDOC_CONFIG_SCHEMA_ID, PUGDOC_CONFIG_SCHEMA_VERSION } from "./schema.mjs";
 
+/**
+ * @lang zh-CN 写入 Pug 文档生产结果的运行器版本。
+ * @lang en Runner version recorded in Pug documentation producer results.
+ */
 export const PUGDOC_RUNNER_VERSION = "0.0.0";
+/**
+ * @lang zh-CN 独立运行器接受的 pug-entry 输入种类。
+ * @lang en The pug-entry input kind accepted by the standalone runner.
+ */
 export const PUGDOC_INPUT_KINDS = Object.freeze(["pug-entry"]);
+/**
+ * @lang zh-CN 运行器可写入的输出种类，地图和生成绑定随请求选项选择。
+ * @lang en Artifact kinds the runner can write. Maps and generated bindings depend on request options.
+ */
 export const PUGDOC_OUTPUT_KINDS = Object.freeze([
   "generated-html",
   "pugdoc-extraction",
@@ -40,12 +52,12 @@ const PRODUCER_ID = "pugdoc";
 const SAFE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
 
 /**
- * 执行一次 PugDoc 项目构建，并返回标准 documentation producer result。
- * Runs one PugDoc project build and returns the standard documentation producer result.
- *
- * @param {object} request PugDoc runner request with absolute workspace/output directories.
- * @param {{ signal?: AbortSignal, reportProgress?: Function }} [context] Optional producer runtime context.
- * @returns {Promise<object>} Documentation producer result.
+ * @lang zh-CN 运行 Pug 文档构建并写入请求的输出目录。它会执行 Pug 模板渲染并按配置生成文档。
+ * @lang en Runs the Pug documentation build and writes to the requested output directory. It renders Pug templates and generates documentation according to the configuration.
+ * @param {object} request <lang><zh-CN>含绝对工作区和输出目录的请求。逐输入使用授权 Pug 入口及对应的构建参数。</zh-CN><en>Request with absolute workspace and output directories. Each input uses an authorized Pug entry and its build options.</en></lang>
+ * @param {object} [context] <lang><zh-CN>可选的进度回调和中止信号。中止在输入之间检查。</zh-CN><en>Optional progress callback and abort signal. Cancellation is checked between inputs.</en></lang>
+ * @returns {Promise<object>} <lang><zh-CN>包含完成、部分完成或失败状态，以及本轮工件和诊断的生成结果。</zh-CN><en>Result with success, partial or failed status and this build’s artifacts and diagnostics.</en></lang>
+ * @throws {Error} <lang><zh-CN>请求校验或输出准备失败时拒绝。单个输入的处理失败写入结果诊断。</zh-CN><en>Rejects on request validation or output setup failure. Per-input failures are recorded as result diagnostics.</en></lang>
  */
 export async function runPugDoc(request, context = {}) {
   const normalized = normalizeRequest(request);
@@ -110,12 +122,12 @@ export async function runPugDoc(request, context = {}) {
 }
 
 /**
- * 读取 versioned PugDoc JSON config 并转成 runner request。
- * Loads a versioned PugDoc JSON config and converts it into a runner request.
- *
- * @param {string} configPath Config path relative to cwd or absolute.
- * @param {{ cwd?: string }} [options]
- * @returns {Promise<object>} Normalized runner request.
+ * @lang zh-CN 读取版本化 Pug JSON 配置并规范化运行请求。目录相对配置文件和工作区分别解析。
+ * @lang en Loads versioned Pug JSON and normalizes the runner request. Workspace and output paths resolve relative to the config and workspace respectively.
+ * @param {string} configPath <lang><zh-CN>JSON 文件的绝对路径或相对调用目录的路径。</zh-CN><en>JSON file path, absolute or relative to the invocation directory.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可通过 cwd 覆写解析相对配置路径时使用的调用目录。</zh-CN><en>Use cwd to override the invocation directory for a relative config path.</en></lang>
+ * @returns {Promise<object>} <lang><zh-CN>规范化请求，默认输出目录为 dist/pugdoc。</zh-CN><en>Normalized request with dist/pugdoc as the default output directory.</en></lang>
+ * @throws {Error} <lang><zh-CN>文件读取、JSON 解析、版本或配置校验失败时拒绝。</zh-CN><en>Rejects on file read, JSON parsing, version or configuration validation failure.</en></lang>
  */
 export async function loadPugDocConfig(configPath, options = {}) {
   const absoluteConfigPath = path.resolve(options.cwd ?? process.cwd(), configPath);

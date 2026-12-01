@@ -1,4 +1,12 @@
+/**
+ * @lang zh-CN Pug JSON 配置要求的精确版本。
+ * @lang en Exact version required by the Pug JSON configuration.
+ */
 export const PUGDOC_CONFIG_SCHEMA_VERSION = "0.1.0-draft";
+/**
+ * @lang zh-CN Pug 配置 schema 标识，配置声明 $schema 时必须匹配。
+ * @lang en Identifier of the Pug configuration schema. An explicit $schema must match it.
+ */
 export const PUGDOC_CONFIG_SCHEMA_ID = "https://mandolin.github.io/HIA-Documentation/schemas/pugdoc-config-0.1.0-draft.schema.json";
 
 const relativePath = {
@@ -12,6 +20,10 @@ const relativePath = {
   }
 };
 
+/**
+ * @lang zh-CN 面向 Pug 入口与可选生成绑定配置 的 JSON Schema 结构约束。运行器另做路径解析与选项组合校验。
+ * @lang en JSON Schema structure for Pug entries and optional generated-binding configuration. The runner separately resolves paths and validates option combinations.
+ */
 export const PUGDOC_CONFIG_JSON_SCHEMA = Object.freeze({
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: PUGDOC_CONFIG_SCHEMA_ID,

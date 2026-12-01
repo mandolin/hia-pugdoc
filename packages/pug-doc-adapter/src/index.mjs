@@ -52,6 +52,12 @@ export function pugDocToHiaDocument(pugArtifact, options = {}) {
   };
 }
 
+/**
+ * @lang zh-CN 检查 Pug 工件的契约名和 symbols 数组，供桥接入口使用。
+ * @lang en Checks the Pug artifact contract name and symbols array for bridge callers.
+ * @param {object} artifact <lang><zh-CN>调用方提供的提取工件。</zh-CN><en>Extraction artifact supplied by the caller.</en></lang>
+ * @throws {Error} <lang><zh-CN>工件缺失、契约名不符或 symbols 不是数组。</zh-CN><en>The artifact is missing, the contract name differs, or symbols is not an array.</en></lang>
+ */
 export function assertPugDocArtifact(artifact) {
   if (!artifact || artifact.contract !== PUGDOC_EXTRACTION_CONTRACT) {
     throw new Error(`Expected ${PUGDOC_EXTRACTION_CONTRACT} artifact.`);

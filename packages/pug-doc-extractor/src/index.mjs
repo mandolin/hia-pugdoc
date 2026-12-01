@@ -19,10 +19,25 @@ const DEFAULT_LOCALE = "en";
 const HIA_TEXT_I18N_MODEL = "hia-text-i18n";
 const HIA_TEXT_I18N_MODEL_VERSION = "0.2.0";
 
+/**
+ * @lang zh-CN 从一份给定的 Pug 文本提取文档，使用项目提取器的单文件路径。
+ * @lang en Extracts documentation from one supplied Pug text through the project extractor.
+ * @param {string} source <lang><zh-CN>已提供的 Pug 源码。</zh-CN><en>Supplied Pug source.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可选的 path、默认语言及来源内容策略。path 默认 input.pug。</zh-CN><en>Optional path, default locale and source-content policy. The path defaults to input.pug.</en></lang>
+ * @returns {object} <lang><zh-CN>单文件的 Pug 提取工件。</zh-CN><en>Pug extraction artifact for one file.</en></lang>
+ */
 export function extractPugDoc(source, options = {}) {
   return extractPugProject([{ path: options.path ?? "input.pug", source }], options);
 }
 
+/**
+ * @lang zh-CN 从调用方提供的 Pug 文件集合提取注释、符号及文件关系。文件关系来自源码记录，继承和动态行为仍需查看对应置信度。
+ * @lang en Extracts comments, symbols and file relationships from the Pug files supplied by the caller. Relationships come from source records. Check confidence for inheritance and dynamic behavior.
+ * @param {object[]} files <lang><zh-CN>包含相对路径和源文本的文件记录。</zh-CN><en>File records with relative paths and source text.</en></lang>
+ * @param {object} [options] <lang><zh-CN>可指定入口路径、语言和来源内容策略，策略默认 none。</zh-CN><en>Optional entry path, locale and source-content policy, which defaults to none.</en></lang>
+ * @returns {object} <lang><zh-CN>含来源、文档符号、注释、关系与诊断的 Pug 草案工件。</zh-CN><en>Draft Pug artifact containing sources, symbols, annotations, relationships and diagnostics.</en></lang>
+ * @throws {Error} <lang><zh-CN>来源路径不符合相对路径要求。</zh-CN><en>A source path fails the relative-path checks.</en></lang>
+ */
 export function extractPugProject(files, options = {}) {
   const defaultLocale = normalizeLocale(options.defaultLocale) || DEFAULT_LOCALE;
   const usedIds = new Set();
@@ -76,6 +91,13 @@ export function extractPugProject(files, options = {}) {
   };
 }
 
+/**
+ * @lang zh-CN 解析 PugDoc 注释中的逐行标签。优先采用 description 标签生成摘要，并协调语言字段。
+ * @lang en Parses line-oriented PugDoc tags. The description tag takes precedence for the summary, and locale fields are resolved together.
+ * @param {string} rawComment <lang><zh-CN>已摘取出的注释内容。</zh-CN><en>Extracted comment body.</en></lang>
+ * @param {object} [options] <lang><zh-CN>默认语言，未提供有效值时使用英语。</zh-CN><en>Default locale, with English used when no valid value is supplied.</en></lang>
+ * @returns {object} <lang><zh-CN>标签、摘要和说明的语言数据，含未识别的标签记录。</zh-CN><en>Tags, summary and localized description data, including records of unknown tags.</en></lang>
+ */
 export function parsePugDocComment(rawComment, options = {}) {
   const lines = String(rawComment)
     .replaceAll("\r\n", "\n")

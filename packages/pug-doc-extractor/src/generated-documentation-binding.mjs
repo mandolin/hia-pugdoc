@@ -59,8 +59,14 @@ const BLOCKED_MEMBER_SEGMENTS = new Set(["__proto__", "constructor", "prototype"
  * @lang en `locals` accepts only an audited JSON-compatible envelope; values
  * remain in process and are used solely for structured each/mixin fixture lookup.
  *
- * @param {{ workspaceRoot: string, entryPath: string, sidecarId?: string, sidecarPath: string, docSourceMapId?: string, locals?: object }} options Pug binding extraction options.
- * @returns {object} Versioned neutral binding sidecar without Pug AST internals.
+ * @param {object} options <lang><zh-CN>已获授权的 Pug 绑定提取请求。</zh-CN><en>Authorized Pug binding extraction request.</en></lang>
+ * @param {string} options.workspaceRoot <lang><zh-CN>调用方授权的绝对工作区路径。</zh-CN><en>Absolute workspace path authorized by the caller.</en></lang>
+ * @param {string} options.entryPath <lang><zh-CN>安全相对 Pug 入口。</zh-CN><en>Safe relative Pug entry.</en></lang>
+ * @param {string} options.sidecarPath <lang><zh-CN>关联侧载的安全相对路径。</zh-CN><en>Safe relative path for the associated sidecar.</en></lang>
+ * @param {string} [options.sidecarId] <lang><zh-CN>侧载身份，缺省时使用由入口派生的身份。</zh-CN><en>Sidecar identity, defaulting to one derived from the entry.</en></lang>
+ * @param {string} [options.docSourceMapId] <lang><zh-CN>可选的配对文档地图身份。</zh-CN><en>Optional paired documentation-map identity.</en></lang>
+ * @param {object} [options.locals] <lang><zh-CN>受审计的确定性 JSON 局部值信封。</zh-CN><en>Audited envelope for deterministic JSON locals.</en></lang>
+ * @returns {object} <lang><zh-CN>带版本的中立绑定侧载，不含 Pug AST 内部数据。</zh-CN><en>Versioned neutral binding sidecar without Pug AST internals.</en></lang>
  */
 export function extractPugGeneratedDocumentationBinding(options) {
   const normalized = normalizeOptions(options);
@@ -111,13 +117,10 @@ export function extractPugGeneratedDocumentationBinding(options) {
 }
 
 /**
- * 从 generated-documentation-binding sidecar 收集 doc-source-map entry 所需的
- * symbol -> binding reference；它不建立 W-P52.5 的查询 index。
- * Collects symbol-to-binding references needed by doc-source-map entries from a
- * generated-documentation-binding sidecar; it does not build the W-P52.5 query index.
- *
- * @param {object} sidecar Neutral binding sidecar returned by the extractor.
- * @returns {Map<string, Array<{ bindingId: string, sidecarId: string }>>} Safe entry reference map.
+ * @lang zh-CN 将实际生成绑定的目标按文档符号归组，供文档地图条目关联。跳过未声明符号的目标，按绑定标识去重。
+ * @lang en Groups generated-binding targets by documentation symbol for map entries. Skips targets without a symbol and deduplicates by binding identifier.
+ * @param {object} sidecar <lang><zh-CN>提取器产出的中立生成绑定侧载。</zh-CN><en>Neutral generated-binding sidecar from the extractor.</en></lang>
+ * @returns {Map<string, object[]>} <lang><zh-CN>以符号标识为键的绑定与侧载标识列表。</zh-CN><en>Lists of binding and sidecar identifiers keyed by symbol identifier.</en></lang>
  */
 export function collectGeneratedBindingRefsBySymbolId(sidecar) {
   const targets = new Map((sidecar?.targets ?? []).map((target) => [target.id, target]));
